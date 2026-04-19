@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade Calculator · Cambridge AS & A Level</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg:#f5f5f7;--card:#ffffff;--card2:#f2f2f7;
+  --text:#1d1d1f;--text2:#6e6e73;--text3:#aeaeb2;
+  --sep:rgba(0,0,0,0.08);--sep2:rgba(0,0,0,0.05);
+  --r:18px;--r-sm:10px;
+  --sh:0 2px 20px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.04);
+  --sh-lg:0 8px 40px rgba(0,0,0,0.10),0 2px 8px rgba(0,0,0,0.06);
+  --font:-apple-system,"SF Pro Display","SF Pro Text",BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,"Cascadia Code","Fira Code",monospace;
+  --blue:#0071e3;--tr:0.3s cubic-bezier(0.4,0,0.2,1);
+  --warning:#ff9500;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#000;--card:#1c1c1e;--card2:#2c2c2e;
+  --text:#f5f5f7;--text2:#98989d;--text3:#636366;
+  --sep:rgba(255,255,255,0.10);--sep2:rgba(255,255,255,0.06);
+  --sh:0 2px 20px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.3);
+  --sh-lg:0 8px 40px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.4);
+}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+
+.page{max-width:1200px;margin:0 auto;padding:0 24px 80px}
+
+/* DISCLAIMER */
+.disclaimer{background:linear-gradient(135deg,rgba(255,149,0,0.08),rgba(255,59,48,0.08));
+  border:1.5px solid rgba(255,149,0,0.2);border-radius:var(--r);padding:20px 24px;margin:24px 0 32px;
+  animation:fadeInUp 0.6s cubic-bezier(0.4,0,0.2,1)}
+.disclaimer-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.disclaimer-icon{width:32px;height:32px;background:rgba(255,149,0,0.15);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:16px}
+.disclaimer-title{font-size:15px;font-weight:700;color:var(--warning)}
+.disclaimer-text{font-size:13px;line-height:1.6;color:var(--text2)}
+.disclaimer-text strong{color:var(--text);font-weight:600}
+
+/* TOP BAR */
+.top-bar{display:flex;align-items:flex-end;justify-content:space-between;padding:40px 0 28px;
+  border-bottom:1px solid var(--sep2);margin-bottom:32px;animation:fadeInUp 0.5s cubic-bezier(0.4,0,0.2,1)}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:6px;animation:fadeIn 0.8s cubic-bezier(0.4,0,0.2,1) 0.1s backwards}
+.title{font-size:32px;font-weight:800;letter-spacing:-.05em;line-height:1;
+  animation:fadeIn 0.8s cubic-bezier(0.4,0,0.2,1) 0.2s backwards}
+.title span{background:linear-gradient(135deg,var(--blue),#0077ed);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.live-badge{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);font-weight:500;
+  animation:fadeIn 0.8s cubic-bezier(0.4,0,0.2,1) 0.3s backwards}
+.live-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:#30d158;
+  flex-shrink:0;animation:pulse 2.5s infinite,fadeIn 0.8s cubic-bezier(0.4,0,0.2,1) 0.3s backwards}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(0.95)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* SUBJECT STRIP */
+.subject-strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;
+  animation:fadeInUp 0.6s cubic-bezier(0.4,0,0.2,1) 0.2s backwards}
+.subj-pill{display:flex;align-items:center;gap:8px;padding:10px 20px;border-radius:40px;
+  background:var(--card);border:1.5px solid var(--sep);color:var(--text2);font-size:13px;
+  font-weight:500;box-shadow:var(--sh);white-space:nowrap;transition:all var(--tr);position:relative;overflow:hidden}
+.subj-pill::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);
+  opacity:0;transition:opacity var(--tr)}
+.subj-pill:hover{color:var(--text);border-color:rgba(0,113,227,.3);transform:translateY(-2px) scale(1.02);
+  box-shadow:0 4px 24px rgba(0,0,0,.12)}
+.subj-pill:hover::before{opacity:1}
+.subj-pill.active{color:#fff;border-color:transparent;box-shadow:0 4px 20px rgba(0,113,227,.4);
+  transform:translateY(-2px)}
+.pill-code{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:5px;font-weight:600;
+  transition:all var(--tr)}
+.subj-pill:not(.active) .pill-code{background:var(--sep);color:var(--text3)}
+.subj-pill.active .pill-code{background:rgba(255,255,255,.25);color:rgba(255,255,255,.9)}
+
+/* CONTROLS */
+.controls-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+  margin-bottom:28px;animation:fadeInUp 0.6s cubic-bezier(0.4,0,0.2,1) 0.3s backwards}
+.seg{display:flex;background:var(--card2);border-radius:10px;padding:4px;gap:3px;
+  border:1px solid var(--sep);box-shadow:var(--sh)}
+.seg-btn{padding:7px 22px;border-radius:7px;font-size:13px;font-weight:500;color:var(--text2);
+  transition:all var(--tr);position:relative}
+.seg-btn.active{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.14);
+  transform:scale(1.02)}
+.grade-ctrl{display:flex;align-items:center;gap:12px}
+.grade-ctrl-lbl{font-size:12px;color:var(--text3);font-weight:500;letter-spacing:0.02em}
+.grade-pills{display:flex;gap:6px}
+.g-pill{width:38px;height:38px;border-radius:50%;font-size:13px;font-weight:700;color:var(--text2);
+  background:var(--card);border:1.5px solid var(--sep);box-shadow:var(--sh);transition:all var(--tr);
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.g-pill::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,0.3),transparent);
+  opacity:0;transition:opacity var(--tr)}
+.g-pill:hover{transform:scale(1.12);box-shadow:0 4px 16px rgba(0,0,0,.16)}
+.g-pill:hover::before{opacity:1}
+.g-pill.active{color:#fff!important;border-color:transparent;box-shadow:0 4px 18px rgba(0,0,0,.28);
+  transform:scale(1.12)}
+
+/* GRID */
+.main-grid{display:grid;grid-template-columns:1fr 356px;gap:24px;align-items:start;
+  animation:fadeInUp 0.6s cubic-bezier(0.4,0,0.2,1) 0.4s backwards}
+@media(max-width:980px){.main-grid{grid-template-columns:1fr}}
+
+/* CARD */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;
+  margin-bottom:18px;transition:all var(--tr);position:relative}
+.card:hover{box-shadow:0 4px 32px rgba(0,0,0,0.08),0 2px 6px rgba(0,0,0,0.04);
+  transform:translateY(-2px)}
+.card:last-child{margin-bottom:0}
+.card-head{padding:20px 24px 16px;border-bottom:1px solid var(--sep2);display:flex;
+  align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.card-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.card-body{padding:22px 24px}
+
+/* PAPER ROW */
+.paper-row{padding:20px 0;border-bottom:1px solid var(--sep2);transition:all var(--tr)}
+.paper-row:hover{background:var(--sep2);margin:0 -24px;padding:20px 24px}
+.paper-row:first-child{padding-top:0}
+.paper-row:last-child{border-bottom:none;padding-bottom:0}
+.pm{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.p-num{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;margin-bottom:4px}
+.p-name{font-size:14px;font-weight:500;color:var(--text);line-height:1.3}
+.p-tag{font-size:10px;background:rgba(255,159,10,.1);color:#ff9f0a;border-radius:5px;
+  padding:2px 8px;font-weight:600;margin-top:4px;display:inline-block}
+.ps{text-align:right;flex-shrink:0}
+.ps-num{font-family:var(--mono);font-size:28px;font-weight:800;line-height:1;
+  transition:all var(--tr);letter-spacing:-.02em}
+.ps-denom{font-size:11px;color:var(--text3);margin-top:3px}
+.ps-wt{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* CUSTOM SLIDER */
+.slider-wrap{position:relative;height:40px;display:flex;align-items:center}
+.track-bg{position:absolute;left:0;right:0;height:7px;background:var(--sep);border-radius:4px;
+  pointer-events:none;overflow:hidden}
+.track-fill{position:absolute;left:0;top:0;height:100%;border-radius:4px;
+  transition:width 0.2s cubic-bezier(0.4,0,0.2,1),background var(--tr)}
+.track-markers{position:absolute;inset:0;pointer-events:none}
+.t-mark{position:absolute;top:-5px;width:2px;height:16px;background:var(--card);border-radius:1px;opacity:.75}
+input.sl{position:relative;z-index:2;width:100%;height:40px;appearance:none;-webkit-appearance:none;
+  background:transparent;outline:none;cursor:pointer}
+input.sl::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;
+  background:var(--card);box-shadow:0 3px 14px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.08);
+  transition:all 0.2s cubic-bezier(0.4,0,0.2,1)}
+input.sl:hover::-webkit-slider-thumb,input.sl:active::-webkit-slider-thumb{
+  transform:scale(1.18);box-shadow:0 5px 22px rgba(0,0,0,.26),0 0 0 1px rgba(0,0,0,.1)}
+input.sl::-webkit-slider-runnable-track{height:40px;background:transparent}
+input.sl::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:none;background:var(--card);
+  box-shadow:0 3px 14px rgba(0,0,0,.2)}
+input.sl::-moz-range-track{height:7px;background:transparent}
+
+/* GRADE TICKS */
+.tick-bar{position:relative;height:22px;margin-top:6px}
+.tick{position:absolute;transform:translateX(-50%);font-size:9.5px;font-weight:600;
+  font-family:var(--mono);color:var(--text3);white-space:nowrap;
+  transition:all 0.2s cubic-bezier(0.4,0,0.2,1)}
+.tick.hit{font-size:11px;font-weight:800;transform:translateX(-50%) translateY(-2px)}
+
+/* RESULT CARD */
+.result-sticky{position:sticky;top:20px}
+.r-card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh-lg);overflow:hidden;
+  margin-bottom:18px;transition:all var(--tr)}
+.r-card:hover{box-shadow:0 10px 48px rgba(0,0,0,0.12),0 4px 12px rgba(0,0,0,0.08)}
+.r-top{padding:32px 28px 24px;border-bottom:1px solid var(--sep2);text-align:center}
+.r-grade-lbl{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:10px}
+.r-grade{font-size:96px;font-weight:900;letter-spacing:-.05em;line-height:1;
+  transition:all 0.4s cubic-bezier(0.4,0,0.2,1)}
+.ring-wrap{display:flex;justify-content:center;margin:16px 0 12px}
+.ring-bg{fill:none;stroke:var(--sep);stroke-width:5}
+.ring-fg{fill:none;stroke-width:5;stroke-linecap:round;
+  transition:stroke-dashoffset 0.5s cubic-bezier(0.4,0,0.2,1),stroke 0.3s}
+.r-score-row{display:flex;align-items:baseline;justify-content:center;gap:4px}
+.r-score-num{font-size:32px;font-weight:800;font-family:var(--mono);letter-spacing:-.02em;
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1)}
+.r-score-sep{font-size:22px;color:var(--text3)}
+.r-score-max{font-size:22px;font-family:var(--mono);color:var(--text3)}
+.r-pct{font-size:13px;color:var(--text3);margin-top:5px;font-weight:500}
+
+/* TARGET ROW */
+.t-row{padding:15px 28px;border-bottom:1px solid var(--sep2);display:flex;align-items:center;
+  justify-content:space-between}
+.t-lbl{font-size:12px;color:var(--text2);font-weight:500}
+.t-badge{font-size:12px;font-weight:600;padding:6px 14px;border-radius:20px;transition:all var(--tr)}
+.tm{background:rgba(48,209,88,.14);color:#30d158}
+.tc{background:rgba(255,159,10,.14);color:#ff9f0a}
+.tf{background:rgba(255,69,58,.14);color:#ff453a}
+
+/* BREAKDOWN */
+.bk-list{padding:12px 28px 20px}
+.bk-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;
+  border-bottom:1px solid var(--sep2);font-size:12px;transition:all var(--tr)}
+.bk-item:hover{background:var(--sep2);margin:0 -28px;padding:8px 28px}
+.bk-item:last-child{border-bottom:none}
+.bk-name{color:var(--text2);font-weight:500;flex-shrink:0;min-width:75px}
+.bk-name span{font-family:var(--mono);font-size:10px;color:var(--text3);margin-right:4px}
+.bk-bar{flex:1;height:5px;background:var(--sep);border-radius:3px;overflow:hidden}
+.bk-fill{height:100%;border-radius:3px;transition:all 0.3s cubic-bezier(0.4,0,0.2,1)}
+.bk-score{font-family:var(--mono);font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;padding:0 24px 16px}
+table.tt{width:100%;border-collapse:collapse;font-size:12px}
+.tt th{font-size:10px;font-weight:600;color:var(--text3);text-align:center;padding:10px 7px;
+  border-bottom:1px solid var(--sep);text-transform:uppercase;letter-spacing:.06em}
+.tt th:first-child{text-align:left}
+.tt td{text-align:center;padding:8px 7px;border-bottom:1px solid var(--sep2);font-family:var(--mono);
+  font-size:11px;color:var(--text2);transition:all var(--tr)}
+.tt td:first-child{text-align:left;font-family:var(--font);color:var(--text3);font-size:11px}
+.tt tr:hover td{background:var(--sep2)}
+.tt tr.yl td{background:rgba(0,113,227,.06)}
+.tt tr.yl td:first-child{color:var(--blue);font-weight:600}
+.tt tr.yr td{background:var(--sep2)}
+.tt td.ga{color:#30d158;font-weight:700}
+.tt td.gb{color:var(--blue);font-weight:700}
+.tt td.gc{color:#ff9f0a;font-weight:700}
+.tt td.gd{color:#ff6b22;font-weight:700}
+.tt td.ge{color:#ff453a;font-weight:700}
+.tt td.gas{color:#bf5af2;font-weight:700}
+
+/* CHART */
+.chart-wrap{position:relative;height:200px}
+
+/* VARIANT PICKER */
+.var-bar{display:flex;align-items:center;gap:12px;background:rgba(255,159,10,.07);
+  border:1.5px solid rgba(255,159,10,.2);border-radius:var(--r-sm);padding:14px 18px;margin-bottom:18px;
+  transition:all var(--tr)}
+.var-bar:hover{border-color:rgba(255,159,10,.3);background:rgba(255,159,10,.09)}
+.var-icon{width:34px;height:34px;border-radius:9px;background:rgba(255,159,10,.14);
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.var-text{flex:1}
+.var-text p{font-size:11px;color:#ff9f0a;font-weight:600;letter-spacing:0.01em}
+.var-text span{font-size:11px;color:var(--text3)}
+.var-btns{display:flex;gap:5px;flex-wrap:wrap}
+.vb{padding:6px 14px;border-radius:8px;font-size:11px;font-weight:600;color:var(--text3);
+  background:var(--card2);border:1px solid var(--sep);transition:all var(--tr)}
+.vb:hover{background:var(--card);color:var(--text2);border-color:rgba(255,159,10,.3)}
+.vb.active{background:#ff9f0a;color:#fff;border-color:#ff9f0a;box-shadow:0 3px 12px rgba(255,159,10,.3)}
+
+/* PRACTICAL NOTE */
+.prac-note{display:flex;align-items:flex-start;gap:12px;background:rgba(255,159,10,.06);
+  border:1px solid rgba(255,159,10,.16);border-radius:var(--r-sm);padding:12px 16px;margin-bottom:18px;
+  font-size:11px;color:var(--text3);line-height:1.6;transition:all var(--tr)}
+.prac-note:hover{background:rgba(255,159,10,.08)}
+.prac-note strong{color:#ff9f0a}
+
+/* SOURCES */
+.sources{padding:14px 24px;border-top:1px solid var(--sep2);font-size:10px;color:var(--text3);line-height:1.9}
+.sources a{color:var(--blue);text-decoration:none;transition:color var(--tr)}
+.sources a:hover{text-decoration:underline;color:#0077ed}
+
+/* FOOTER */
+.footer{margin-top:60px;padding:32px 0;border-top:1px solid var(--sep2);text-align:center;
+  animation:fadeIn 1s cubic-bezier(0.4,0,0.2,1) 0.6s backwards}
+.footer-credit{font-size:12px;color:var(--text3);margin-bottom:8px}
+.footer-credit strong{color:var(--text2);font-weight:600}
+.footer-links{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:12px}
+.footer-link{font-size:11px;color:var(--text3);text-decoration:none;transition:color var(--tr)}
+.footer-link:hover{color:var(--blue)}
+
+/* POP ANIMATION */
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.pop{animation:pop 0.25s cubic-bezier(0.4,0,0.2,1)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="disclaimer">
+  <div class="disclaimer-header">
+    <div class="disclaimer-icon">⚠</div>
+    <div class="disclaimer-title">Important Disclaimer</div>
+  </div>
+  <div class="disclaimer-text">
+    <strong>This calculator provides grade predictions based on historical data and cannot define or guarantee your actual grade.</strong> Examination conditions vary globally, and factors such as paper leaks, widespread cheating, or other irregularities cannot be accounted for in these predictions. It is impossible to accurately predict grade thresholds for upcoming examinations before they are conducted. <strong>Use this tool as a general guide only.</strong> Your actual performance may vary based on examination difficulty, global performance trends, and other unpredictable factors.
+  </div>
+</div>
+
+<div class="top-bar">
+  <div>
+    <div class="eyebrow">Cambridge International AS & A Level</div>
+    <div class="title">Grade <span>Calculator</span></div>
+  </div>
+  <div class="live-badge">Official Cambridge data · June 2021–2025</div>
+</div>
+
+<div class="subject-strip" id="subject-strip">
+  <button class="subj-pill active" data-code="9700" onclick="setSubject('9700')"><span class="pill-code">9700</span>Biology</button>
+  <button class="subj-pill" data-code="9701" onclick="setSubject('9701')"><span class="pill-code">9701</span>Chemistry</button>
+  <button class="subj-pill" data-code="9702" onclick="setSubject('9702')"><span class="pill-code">9702</span>Physics</button>
+  <button class="subj-pill" data-code="9709" onclick="setSubject('9709')"><span class="pill-code">9709</span>Mathematics</button>
+  <button class="subj-pill" data-code="9231" onclick="setSubject('9231')"><span class="pill-code">9231</span>Further Maths</button>
+  <button class="subj-pill" data-code="9708" onclick="setSubject('9708')"><span class="pill-code">9708</span>Economics</button>
+  <button class="subj-pill" data-code="9618" onclick="setSubject('9618')"><span class="pill-code">9618</span>Computer Science</button>
+</div>
+
+<div class="controls-row">
+  <div class="seg" id="level-seg">
+    <button class="seg-btn active" onclick="setLevel('as')">AS Level</button>
+    <button class="seg-btn" onclick="setLevel('alevel')">Full A Level</button>
+  </div>
+  <div class="grade-ctrl">
+    <span class="grade-ctrl-lbl">Target grade</span>
+    <div class="grade-pills" id="grade-pills"></div>
+  </div>
+</div>
+
+<div class="main-grid">
+  <div id="papers-col"></div>
+  <div class="result-sticky" id="result-col"></div>
+</div>
+
+<div class="footer">
+  <div class="footer-credit">Created with precision by <strong>MM</strong></div>
+  <div class="footer-links">
+    <a href="https://www.cambridgeinternational.org" target="_blank" class="footer-link">Cambridge International</a>
+    <a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-advanced/cambridge-international-as-and-a-levels/grade-threshold-tables/" target="_blank" class="footer-link">Official Grade Thresholds</a>
+  </div>
+</div>
+
+</div>
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// ALL DATA VERIFIED LINE-BY-LINE AGAINST OFFICIAL CAMBRIDGE INTERNATIONAL
+// GRADE THRESHOLD PDF TABLES — cambridgeinternational.org — June series
+//
+// VERIFIED ERRORS CORRECTED IN THIS VERSION:
+//  • 9709 S5 2021 was S2 data — fixed to A:82,B:68,C:52,D:36,E:21
+//  • 9709 S5 2023 A was 86 — corrected to 87
+//  • 9709 S5 2024 was S2 data — fixed to A:96,B:79,C:60,D:42,E:24
+//  • 9709 S5 2025 was S2 data — fixed to A:104,B:91,C:75,D:60,E:45
+//  • 9709 P62 (Statistics 2) added for A2 S6 students to choose M1 or S2
+//  • 9701 alt missing 2023 and 2024 — both added
+//  • 9701 ast missing 2024 — added
+// ═══════════════════════════════════════════════════════════════════════════
+
+const D = {
+
+  // ─── 9700 BIOLOGY ──────────────────────────────────────────────────────
+  // AS:  Papers 12, 22, 33 → Option S3, max 130
+  // ALvl: Papers 12, 22, 33, 42, 52 → Option AY, max 260
+  // Paper 33 is scaled ×0.75 in the weighted total
+  '9700':{
+    name:'Biology', color:'#30d158', bg:'rgba(48,209,88,.12)',
+    asp:[
+      {id:'p12',lbl:'Paper 12',dsc:'Multiple Choice',             max:40, w:1,   t:{A:32,B:27,C:24,D:21,E:18}},
+      {id:'p22',lbl:'Paper 22',dsc:'AS Structured Questions',     max:60, w:1,   t:{A:32,B:28,C:23,D:18,E:12}},
+      {id:'p33',lbl:'Paper 33',dsc:'Advanced Practical Skills',   max:40, w:.75, t:{A:28,B:24,C:21,D:19,E:17}, sc:true}
+    ],
+    a2p:[
+      {id:'p42',lbl:'Paper 42',dsc:'A Level Structured Questions',      max:100, w:1, t:{A:62,B:52,C:43,D:34,E:24}},
+      {id:'p52',lbl:'Paper 52',dsc:'Planning, Analysis & Evaluation',   max:30,  w:1, t:{A:16,B:13,C:11,D:9, E:7 }}
+    ],
+    asm:130, alm:260, aso:'S3', alo:'AY',
+    // AS S3 thresholds (max 130) — source: June 2023/2024/2025 PDFs
+    ast:{
+      2023:{As:null,A:87,B:76,C:65,D:55,E:45},
+      2024:{As:null,A:83,B:70,C:60,D:50,E:41},
+      2025:{As:null,A:85,B:73,C:63,D:53,E:43}
+    },
+    // A Level AY thresholds (max 260) — source: June 2023/2024/2025 PDFs
+    alt:{
+      2023:{As:195,A:171,B:147,C:125,D:104,E:83},
+      2024:{As:187,A:162,B:137,C:116,D:96, E:76},
+      2025:{As:188,A:163,B:138,C:116,D:95, E:74}
+    },
+    src:[
+      ['Biology June 2023','https://www.cambridgeinternational.org/Images/690794-biology-9700-june-2023-grade-threshold-table.pdf'],
+      ['Biology June 2024','https://www.cambridgeinternational.org/Images/715949-biology-9700-june-2024-grade-threshold-table.pdf'],
+      ['Biology June 2025','https://www.cambridgeinternational.org/Images/740286-biology-9700-june-2025-grade-threshold-table.pdf']
+    ]
+  },
+
+  // ─── 9701 CHEMISTRY ────────────────────────────────────────────────────
+  // AS:  Papers 12, 22, 33 → Option S3, max 130
+  // ALvl: Papers 12, 22, 33, 42, 52 → Option AY, max 260
+  // Paper 33 is scaled ×0.75 in the weighted total
+  '9701':{
+    name:'Chemistry', color:'#0071e3', bg:'rgba(0,113,227,.10)',
+    asp:[
+      {id:'p12',lbl:'Paper 12',dsc:'Multiple Choice',             max:40, w:1,   t:{A:27,B:24,C:20,D:16,E:12}},
+      {id:'p22',lbl:'Paper 22',dsc:'AS Structured Questions',     max:60, w:1,   t:{A:39,B:30,C:24,D:19,E:14}},
+      {id:'p33',lbl:'Paper 33',dsc:'Advanced Practical Skills',   max:40, w:.75, t:{A:22,B:18,C:17,D:14,E:12}, sc:true}
+    ],
+    a2p:[
+      {id:'p42',lbl:'Paper 42',dsc:'A Level Structured Questions',      max:100, w:1, t:{A:69,B:54,C:44,D:33,E:22}},
+      {id:'p52',lbl:'Paper 52',dsc:'Planning, Analysis & Evaluation',   max:30,  w:1, t:{A:22,B:20,C:17,D:14,E:11}}
+    ],
+    asm:130, alm:260, aso:'S3', alo:'AY',
+    // AS S3 thresholds (max 130) — source: June 2022/2023/2024/2025 PDFs
+    ast:{
+      2022:{As:null,A:72,B:56,C:45,D:34,E:23},
+      2023:{As:null,A:80,B:60,C:49,D:38,E:28},
+      2024:{As:null,A:84,B:66,C:54,D:42,E:30},
+      2025:{As:null,A:83,B:68,C:57,D:46,E:35}
+    },
+    // A Level AY thresholds (max 260) — source: June 2022/2023/2024/2025 PDFs
+    alt:{
+      2022:{As:184,A:153,B:122,C:98, D:75,E:52},
+      2023:{As:197,A:161,B:125,C:102,D:79,E:56},
+      2024:{As:200,A:167,B:134,C:109,D:84,E:59},
+      2025:{As:206,A:174,B:142,C:117,D:92,E:68}
+    },
+    src:[
+      ['Chemistry June 2022','https://www.cambridgeinternational.org/Images/659665-cambridge-international-as-and-a-level-chemistry-9701-grade-threshold-table-june-2022.pdf'],
+      ['Chemistry June 2023','https://www.cambridgeinternational.org/Images/690795-chemistry-9701-june-2023-grade-threshold-table.pdf'],
+      ['Chemistry June 2024','https://www.cambridgeinternational.org/Images/715952-chemistry-9701-june-2024-grade-threshold-table.pdf'],
+      ['Chemistry June 2025','https://www.cambridgeinternational.org/Images/740289-chemistry-9701-june-2025-grade-threshold-table.pdf']
+    ]
+  },
+
+  // ─── 9702 PHYSICS ──────────────────────────────────────────────────────
+  // AS:  Papers 12, 22, 33 → Option S3, max 130
+  // ALvl: Papers 12, 22, 33, 42, 52 → Option AY, max 260
+  // Paper 33 is scaled ×0.75 in the weighted total
+  '9702':{
+    name:'Physics', color:'#bf5af2', bg:'rgba(191,90,242,.10)',
+    asp:[
+      {id:'p12',lbl:'Paper 12',dsc:'Multiple Choice',             max:40, w:1,   t:{A:30,B:26,C:22,D:18,E:15}},
+      {id:'p22',lbl:'Paper 22',dsc:'AS Structured Questions',     max:60, w:1,   t:{A:43,B:37,C:30,D:24,E:16}},
+      {id:'p33',lbl:'Paper 33',dsc:'Advanced Practical Skills',   max:40, w:.75, t:{A:32,B:29,C:26,D:23,E:20}, sc:true}
+    ],
+    a2p:[
+      {id:'p42',lbl:'Paper 42',dsc:'A Level Structured Questions',      max:100, w:1, t:{A:60,B:50,C:41,D:32,E:22}},
+      {id:'p52',lbl:'Paper 52',dsc:'Planning, Analysis & Evaluation',   max:30,  w:1, t:{A:21,B:18,C:15,D:13,E:10}}
+    ],
+    asm:130, alm:260, aso:'S3', alo:'AY',
+    // AS S3 thresholds (max 130) — source: June 2019/2021/2022/2023/2024/2025 PDFs
+    ast:{
+      2019:{As:null,A:96,B:86,C:74,D:63,E:52},
+      2021:{As:null,A:92,B:78,C:64,D:51,E:38},
+      2022:{As:null,A:88,B:74,C:60,D:46,E:32},
+      2023:{As:null,A:97,B:84,C:70,D:57,E:44},
+      2024:{As:null,A:99,B:86,C:72,D:58,E:45},
+      2025:{As:null,A:97,B:85,C:72,D:59,E:46}
+    },
+    // A Level AY thresholds (max 260) — source: June 2022/2023/2024/2025 PDFs
+    alt:{
+      2022:{As:187,A:162,B:137,C:109,D:81, E:53},
+      2023:{As:209,A:180,B:151,C:124,D:97, E:71},
+      2024:{As:212,A:183,B:154,C:126,D:99, E:72},
+      2025:{As:203,A:178,B:153,C:128,D:103,E:78}
+    },
+    src:[
+      ['Physics June 2019','https://www.cambridgeinternational.org/Images/551947-physics-grade-threshold-table-9702-.pdf'],
+      ['Physics June 2021','https://www.cambridgeinternational.org/Images/632233-physics-9702.pdf'],
+      ['Physics June 2022','https://www.cambridgeinternational.org/Images/659666-cambridge-international-as-and-a-level-physics-9702-grade-threshold-table-june-2022.pdf'],
+      ['Physics June 2023','https://www.cambridgeinternational.org/Images/690796-physics-9702-june-2023-grade-threshold-table.pdf'],
+      ['Physics June 2024','https://www.cambridgeinternational.org/Images/715961-physics-9702-june-2024-grade-threshold-table.pdf'],
+      ['Physics June 2025','https://www.cambridgeinternational.org/Images/740343-physics-9702-june-2025-grade-threshold-table.pdf']
+    ]
+  },
+
+  // ─── 9709 MATHEMATICS ──────────────────────────────────────────────────
+  // AS variant S6:  Papers 12 + 52 (Pure 1 + Statistics 1), max 125
+  // AS variant S5:  Papers 12 + 42 (Pure 1 + Mechanics),    max 125
+  // A Level for S6 students: P12 + P52 (AS) + P32 + choice of P42 (Mechanics) OR P62 (Statistics 2)
+  // A Level for S5 students: P12 + P42 (AS) + P32 + P52 (Statistics 1)
+  '9709':{
+    name:'Mathematics', color:'#ff9f0a', bg:'rgba(255,159,10,.10)',
+    asp_S6:[
+      {id:'p12',lbl:'Paper 12',dsc:'Pure Mathematics 1',          max:75, w:1, t:{A:61,B:52,C:40,D:28,E:16}},
+      {id:'p52',lbl:'Paper 52',dsc:'Probability & Statistics 1',  max:50, w:1, t:{A:39,B:33,C:26,D:18,E:11}}
+    ],
+    asp_S5:[
+      {id:'p12',lbl:'Paper 12',dsc:'Pure Mathematics 1',          max:75, w:1, t:{A:61,B:52,C:40,D:28,E:16}},
+      {id:'p42',lbl:'Paper 42',dsc:'Mechanics',                   max:50, w:1, t:{A:43,B:39,C:35,D:32,E:29}}
+    ],
+    // A2 papers — filtered per variant:
+    //   S6 → P32 + choice of P42 (Mechanics) or P62 (Statistics 2)
+    //   S5 → P32 + P52 (Statistics 1)
+    a2p:[
+      {id:'p32',lbl:'Paper 32',dsc:'Pure Mathematics 3',          max:75, w:1, t:{A:55,B:47,C:37,D:27,E:16}},
+      {id:'p42',lbl:'Paper 42',dsc:'Mechanics',                   max:50, w:1, t:{A:43,B:39,C:35,D:32,E:29}},
+      {id:'p52',lbl:'Paper 52',dsc:'Probability & Statistics 1',  max:50, w:1, t:{A:39,B:33,C:26,D:18,E:11}},
+      {id:'p62',lbl:'Paper 62',dsc:'Probability & Statistics 2',  max:50, w:1, t:{A:43,B:37,C:30,D:23,E:16}}
+    ],
+    asm:125, alm:250, aso:'S6/S5', alo:'AY/CY/GY',
+    // AS S6 (P12+P52, max 125) — source: June 2021/2022/2023/2024/2025 PDFs
+    ast:{
+      2021:{As:null,A:91, B:76,C:59,D:42,E:26},
+      2022:{As:null,A:90, B:73,C:55,D:37,E:19},
+      2023:{As:null,A:87, B:71,C:54,D:38,E:22},
+      2024:{As:null,A:96, B:79,C:60,D:41,E:23},
+      2025:{As:null,A:100,B:85,C:65,D:46,E:27}
+    },
+    // AS S5 (P12+P42, max 125) — source: June 2021/2022/2023/2024/2025 PDFs
+    ast_S5:{
+      2021:{As:null,A:82, B:68,C:52,D:36,E:21},
+      2022:{As:null,A:91, B:74,C:56,D:39,E:22},
+      2023:{As:null,A:87, B:70,C:54,D:38,E:23},
+      2024:{As:null,A:96, B:79,C:60,D:42,E:24},
+      2025:{As:null,A:104,B:91,C:75,D:60,E:45}
+    },
+    // A Level AY (P12+P32+P42+P52, max 250) — source: June 2022/2023/2024/2025 PDFs
+    alt:{
+      2022:{As:214,A:184,B:154,C:120,D:86, E:52},
+      2023:{As:208,A:177,B:146,C:114,D:83, E:52},
+      2024:{As:212,A:180,B:148,C:115,D:82, E:49},
+      2025:{As:224,A:198,B:171,C:138,D:105,E:72}
+    },
+    // A Level CY (P12+P32+P52+P62, max 250) — source: June 2022/2023/2024/2025 PDFs
+    alt_CY:{
+      2022:{As:216,A:186,B:156,C:122,D:89, E:56},
+      2023:{As:206,A:178,B:150,C:119,D:88, E:58},
+      2024:{As:215,A:183,B:151,C:118,D:85, E:53},
+      2025:{As:224,A:198,B:169,C:132,D:95, E:59}
+    },
+    // A Level GY (P12+P32+P62+P88[Mechanics from variant 8], max 250)
+    // For S6 students choosing Mechanics, we use AY thresholds
+    src:[
+      ['Mathematics June 2021','https://www.cambridgeinternational.org/Images/632249-mathematics-9709.pdf'],
+      ['Mathematics June 2022','https://www.cambridgeinternational.org/Images/659670-cambridge-international-as-and-a-level-mathematics-9709-grade-threshold-table-june-2022.pdf'],
+      ['Mathematics June 2023','https://www.cambridgeinternational.org/Images/690800-mathematics-9709-june-2023-grade-threshold-table.pdf'],
+      ['Mathematics June 2024','https://www.cambridgeinternational.org/Images/715960-mathematics-9709-june-2024-grade-threshold-table.pdf'],
+      ['Mathematics June 2025','https://www.cambridgeinternational.org/Images/740340-mathematics-9709-june-2025-grade-threshold-table.pdf']
+    ]
+  },
+
+  // ─── 9231 FURTHER MATHEMATICS ──────────────────────────────────────────
+  // AS:  Papers 12 + 32 → Option S3, max 125
+  // ALvl: Papers 12 + 22 + 32 + 42 → Option AY, max 250
+  '9231':{
+    name:'Further Maths', color:'#ff453a', bg:'rgba(255,69,58,.10)',
+    asp:[
+      {id:'p12',lbl:'Paper 12',dsc:'Further Pure Mathematics 1',  max:75, w:1, t:{A:52,B:40,C:33,D:26,E:20}},
+      {id:'p32',lbl:'Paper 32',dsc:'Further Mathematics Applied', max:50, w:1, t:{A:27,B:22,C:18,D:15,E:10}}
+    ],
+    a2p:[
+      {id:'p22',lbl:'Paper 22',dsc:'Further Pure Mathematics 2',  max:75, w:1, t:{A:62,B:50,C:44,D:37,E:31}},
+      {id:'p42',lbl:'Paper 42',dsc:'Further Mathematics Applied', max:50, w:1, t:{A:34,B:28,C:22,D:16,E:10}}
+    ],
+    asm:125, alm:250, aso:'S3', alo:'AY',
+    // AS S3 (P12+P32, max 125) — source: June 2023/2024/2025 PDFs
+    ast:{
+      2023:{As:null,A:91,B:74,C:61,D:48,E:35},
+      2024:{As:null,A:76,B:57,C:47,D:37,E:27},
+      2025:{As:null,A:79,B:62,C:51,D:40,E:30}
+    },
+    // A Level AY (P12+P22+P32+P42, max 250) — source: June 2023/2024/2025 PDFs
+    alt:{
+      2023:{As:224,A:199,B:169,C:140,D:112,E:84},
+      2024:{As:216,A:182,B:140,C:117,D:94, E:71},
+      2025:{As:210,A:175,B:140,C:117,D:94, E:71}
+    },
+    src:[
+      ['Further Maths June 2023','https://www.cambridgeinternational.org/Images/690770-further-mathematics-a-level-9231-june-2023-grade-threshold-table.pdf'],
+      ['Further Maths June 2024','https://www.cambridgeinternational.org/Images/715981-further-mathematics-a-level-9231-june-2024-grade-threshold-table.pdf'],
+      ['Further Maths June 2025','https://www.cambridgeinternational.org/Images/740325-further-mathematics-a-level-9231-june-2025-grade-threshold-table.pdf']
+    ]
+  },
+
+  // ─── 9708 ECONOMICS ────────────────────────────────────────────────────
+  // AS:  Papers 12 + 22 → Option SY, max 90
+  // ALvl: Papers 12 + 22 + 32 + 42 → Option AY, max 180
+  '9708':{
+    name:'Economics', color:'#ff6b22', bg:'rgba(255,107,34,.10)',
+    asp:[
+      {id:'p12',lbl:'Paper 12',dsc:'Multiple Choice (AS)',         max:30, w:1, t:{A:23,B:20,C:17,D:14,E:11}},
+      {id:'p22',lbl:'Paper 22',dsc:'Data Response & Essay (AS)',   max:60, w:1, t:{A:26,B:23,C:19,D:16,E:13}}
+    ],
+    a2p:[
+      {id:'p32',lbl:'Paper 32',dsc:'Multiple Choice (A Level)',         max:30, w:1, t:{A:23,B:20,C:18,D:16,E:14}},
+      {id:'p42',lbl:'Paper 42',dsc:'Data Response & Essay (A Level)',   max:60, w:1, t:{A:35,B:31,C:28,D:25,E:22}}
+    ],
+    asm:90, alm:180, aso:'SY', alo:'AY',
+    // AS SY (P12+P22, max 90) — source: June 2024/2025 PDFs
+    ast:{
+      2024:{As:null,A:46,B:40,C:34,D:28,E:23},
+      2025:{As:null,A:49,B:43,C:36,D:30,E:24}
+    },
+    // A Level AY (max 180) — source: June 2024/2025 PDFs
+    alt:{
+      2024:{As:116,A:104,B:92,C:81,D:70,E:59},
+      2025:{As:120,A:107,B:94,C:82,D:71,E:60}
+    },
+    src:[
+      ['Economics June 2024','https://www.cambridgeinternational.org/Images/715953-economics-9708-june-2024-grade-threshold-table.pdf'],
+      ['Economics June 2025','https://www.cambridgeinternational.org/Images/740318-economics-9708-june-2025-grade-threshold-table.pdf']
+    ]
+  },
+
+  // ─── 9618 COMPUTER SCIENCE ─────────────────────────────────────────────
+  // AS:  Papers 12 + 22 → Option SY, max 150
+  // ALvl: Papers 12 + 22 + 32 + 42 → Option AY, max 300
+  // All papers are 75 marks. No scaling.
+  '9618':{
+    name:'Computer Science', color:'#32ade6', bg:'rgba(50,173,230,.10)',
+    asp:[
+      {id:'p12',lbl:'Paper 12',dsc:'Theory Fundamentals',         max:75, w:1, t:{A:50,B:45,C:37,D:29,E:22}},
+      {id:'p22',lbl:'Paper 22',dsc:'Fundamental Problem-Solving', max:75, w:1, t:{A:50,B:43,C:35,D:27,E:19}}
+    ],
+    a2p:[
+      {id:'p32',lbl:'Paper 32',dsc:'Advanced Theory',             max:75, w:1, t:{A:43,B:36,C:29,D:22,E:14}},
+      {id:'p42',lbl:'Paper 42',dsc:'Practical',                   max:75, w:1, t:{A:54,B:42,C:34,D:26,E:18}}
+    ],
+    asm:150, alm:300, aso:'SY', alo:'AY',
+    // AS SY (P12+P22, max 150) — source: June 2021/2022/2023/2024/2025 PDFs
+    ast:{
+      2021:{As:null,A:91, B:78,C:66,D:54,E:42},
+      2022:{As:null,A:84, B:68,C:57,D:46,E:35},
+      2023:{As:null,A:85, B:70,C:58,D:46,E:34},
+      2024:{As:null,A:94, B:80,C:67,D:54,E:41},
+      2025:{As:null,A:100,B:88,C:72,D:56,E:41}
+    },
+    // A Level AY (P12+P22+P32+P42, max 300) — source: June 2021/2022/2023/2024/2025 PDFs
+    alt:{
+      2021:{As:219,A:191,B:163,C:135,D:107,E:79},
+      2022:{As:229,A:195,B:161,C:130,D:99, E:68},
+      2023:{As:231,A:201,B:171,C:139,D:107,E:75},
+      2024:{As:222,A:191,B:160,C:130,D:100,E:71},
+      2025:{As:228,A:197,B:166,C:135,D:104,E:73}
+    },
+    src:[
+      ['Computer Science June 2021','https://www.cambridgeinternational.org/Images/632169-computer-science-9618-.pdf'],
+      ['Computer Science June 2022','https://www.cambridgeinternational.org/Images/659652-cambridge-international-as-and-a-level-computer-science-9618-grade-threshold-table-june-2022.pdf'],
+      ['Computer Science June 2023','https://www.cambridgeinternational.org/Images/690784-computer-science-9618-june-2023-grade-threshold-table.pdf'],
+      ['Computer Science June 2024','https://www.cambridgeinternational.org/Images/716004-computer-science-9618-june-2024-grade-threshold-table.pdf'],
+      ['Computer Science June 2025','https://www.cambridgeinternational.org/Images/740314-computer-science-9618-june-2025-grade-threshold-table.pdf']
+    ]
+  }
+
+};
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let st={sub:'9700',lvl:'as',grade:'A',mv:'S6',a2mv:'M1',sc:{}};
+let chartInst=null;
+const GC={As:'#bf5af2',A:'#30d158',B:'#0071e3',C:'#ff9f0a',D:'#ff6b22',E:'#ff453a',U:'#98989d'};
+const GL={As:'A*',A:'A',B:'B',C:'C',D:'D',E:'E',U:'U'};
+const S=()=>D[st.sub];
+
+function getPapers(){
+  const s=S();
+  if(st.lvl==='as'){
+    if(st.sub==='9709') return st.mv==='S6'?s.asp_S6:s.asp_S5;
+    return s.asp;
+  }
+  // A Level — return AS papers + appropriate A2 papers
+  if(st.sub==='9709'){
+    const asPapers=st.mv==='S6'?s.asp_S6:s.asp_S5;
+    // S6 students: P32 always, then choose P42 (M1) or P62 (S2) based on a2mv
+    // S5 students: P32 + P52 (since they already have P42 from AS)
+    let a2;
+    if(st.mv==='S6'){
+      // S6 students choose between M1 (P42) or S2 (P62) at A2
+      const appliedPaper = st.a2mv==='M1' ? 'p42' : 'p62';
+      a2 = s.a2p.filter(p=>p.id==='p32'||p.id===appliedPaper);
+    }else{
+      // S5 students get P32 + P52
+      a2 = s.a2p.filter(p=>p.id==='p32'||p.id==='p52');
+    }
+    return [...asPapers,...a2];
+  }
+  return [...s.asp,...s.a2p];
+}
+
+function getMax(){return st.lvl==='as'?S().asm:S().alm}
+
+function getThresh(){
+  const s=S();
+  if(st.lvl==='as'){
+    if(st.sub==='9709'&&st.mv==='S5') return s.ast_S5;
+    return s.ast;
+  }
+  // For A Level 9709, check which variant
+  if(st.sub==='9709'){
+    // S6 + S2 choice uses CY thresholds, otherwise use AY
+    if(st.mv==='S6'&&st.a2mv==='S2') return s.alt_CY;
+    return s.alt;
+  }
+  return s.alt;
+}
+
+function calcTotal(){return getPapers().reduce((n,p)=>n+(st.sc[p.id]||0)*p.w,0)}
+
+function latestT(){
+  const t=getThresh();
+  const y=Object.keys(t).map(Number).sort((a,b)=>b-a);
+  return y.length?t[y[0]]:null;
+}
+
+function getGrade(tot){
+  const lt=latestT();if(!lt)return'U';
+  for(const g of['As','A','B','C','D','E']){if(lt[g]!=null&&tot>=lt[g])return g}
+  return'U';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER PAPERS
+// ═══════════════════════════════════════════════════════════════
+function renderPapers(){
+  const s=S();
+  const papers=getPapers();
+  papers.forEach(p=>{if(st.sc[p.id]===undefined)st.sc[p.id]=Math.round(p.max*.72)});
+
+  let asPapers,a2Papers;
+  if(st.lvl==='alevel'){
+    if(st.sub==='9709'){
+      asPapers=st.mv==='S6'?s.asp_S6:s.asp_S5;
+      if(st.mv==='S6'){
+        const appliedPaper = st.a2mv==='M1' ? 'p42' : 'p62';
+        a2Papers = s.a2p.filter(p=>p.id==='p32'||p.id===appliedPaper);
+      }else{
+        a2Papers = s.a2p.filter(p=>p.id==='p32'||p.id==='p52');
+      }
+    }else{asPapers=s.asp;a2Papers=s.a2p}
+  }else{asPapers=papers;a2Papers=[]}
+
+  function makePaper(p){
+    const v=st.sc[p.id]||0,pct=(v/p.max)*100;
+    let pg='U';for(const g of['A','B','C','D','E']){if(v>=p.t[g]){pg=g;break}}
+    const sc=GC[pg];
+    const wv=(v*p.w);
+    const marks=['A','B','C','D','E'].map(g=>{
+      const tv=p.t[g];if(!tv)return'';
+      return`<div class="t-mark" style="left:calc(${(tv/p.max)*100}% - 1px)"></div>`;
+    }).join('');
+    const ticks=['A','B','C','D','E'].map(g=>{
+      const tv=p.t[g];if(!tv)return'';
+      const hit=g===pg;
+      return`<div class="tick${hit?' hit':''}" id="tk-${p.id}-${g}" style="left:calc(${(tv/p.max)*100}% - 8px);color:${hit?s.color:'var(--text3)'}">${g}≥${tv}</div>`;
+    }).join('');
+    return`
+    <div class="paper-row">
+      <div class="pm">
+        <div>
+          <div class="p-num" style="color:${s.color}">${p.lbl}</div>
+          <div class="p-name">${p.dsc}</div>
+          ${p.sc?`<div class="p-tag">×0.75 scaled · contributes max ${p.max*.75} marks</div>`:''}
+        </div>
+        <div class="ps">
+          <div class="ps-num" id="sn-${p.id}" style="color:${sc}">${v}</div>
+          <div class="ps-denom">out of ${p.max}</div>
+          ${p.sc?`<div class="ps-wt" id="sw-${p.id}">${wv===Math.round(wv)?wv:wv.toFixed(2)} weighted</div>`:''}
+        </div>
+      </div>
+      <div class="slider-wrap">
+        <div class="track-bg">
+          <div class="track-fill" id="tf-${p.id}" style="width:${pct}%;background:${s.color}"></div>
+          <div class="track-markers">${marks}</div>
+        </div>
+        <input class="sl" id="sl-${p.id}" type="range" min="0" max="${p.max}" step="1" value="${v}"
+          oninput="onSlide('${p.id}',+this.value)">
+      </div>
+      <div class="tick-bar">${ticks}</div>
+    </div>`;
+  }
+
+  function makeCard(title,sub,ps){
+    if(!ps.length)return'';
+    return`<div class="card">
+      <div class="card-head"><div>
+        <div class="card-title">${title}</div>
+        <div class="card-sub">${sub}</div>
+      </div></div>
+      <div class="card-body">${ps.map(makePaper).join('')}</div>
+      <div class="sources"><strong>Sources:</strong> ${s.src.map(([l,u])=>`<a href="${u}" target="_blank">${l}</a>`).join(' · ')}</div>
+    </div>`;
+  }
+
+  let out='';
+
+  // Maths AS variant picker
+  if(st.sub==='9709'){
+    out+=`<div class="var-bar">
+      <div class="var-icon">∑</div>
+      <div class="var-text"><p>AS Applied Mathematics option</p><span>Select which applied paper you sat at AS Level</span></div>
+      <div class="var-btns">
+        <button class="vb${st.mv==='S6'?' active':''}" onclick="setMV('S6')">S6 — Statistics 1</button>
+        <button class="vb${st.mv==='S5'?' active':''}" onclick="setMV('S5')">S5 — Mechanics</button>
+      </div>
+    </div>`;
+    
+    // A2 variant picker for S6 students at A Level
+    if(st.lvl==='alevel'&&st.mv==='S6'){
+      out+=`<div class="var-bar">
+        <div class="var-icon">📊</div>
+        <div class="var-text"><p>A2 Applied Mathematics option</p><span>Choose your second applied paper (you already have Statistics 1)</span></div>
+        <div class="var-btns">
+          <button class="vb${st.a2mv==='M1'?' active':''}" onclick="setA2MV('M1')">Mechanics (P42)</button>
+          <button class="vb${st.a2mv==='S2'?' active':''}" onclick="setA2MV('S2')">Statistics 2 (P62)</button>
+        </div>
+      </div>`;
+    }
+  }
+
+  // Practical paper scaling notice for sciences
+  if(['9700','9701','9702'].includes(st.sub)){
+    out+=`<div class="prac-note"><span>⚠</span><span><strong>Paper 33 is scaled:</strong> raw mark ×0.75 in the weighted total. Sliders show raw marks; the weighted contribution is shown below each score.</span></div>`;
+  }
+
+  if(st.lvl==='alevel'){
+    out+=makeCard(`${s.name} — AS papers`,`Option ${s.aso} · Year 1`,asPapers);
+    const optLabel = st.sub==='9709'&&st.mv==='S6'&&st.a2mv==='S2' ? 'CY' : s.alo;
+    out+=makeCard(`${s.name} — A2 papers`,`Completes full A Level · Option ${optLabel}`,a2Papers);
+  }else{
+    const maxLabel=`Max ${s.asm} marks`;
+    out+=makeCard(s.name,`AS Level · Option ${s.aso} · ${maxLabel}`,asPapers);
+  }
+  document.getElementById('papers-col').innerHTML=out;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER RESULT
+// ═══════════════════════════════════════════════════════════════
+function renderResult(){
+  const s=S(),max=getMax(),tot=calcTotal(),pct=tot/max;
+  const eg=getGrade(tot),ec=GC[eg];
+  const lt=latestT();
+  const tk=st.grade,tm=lt?lt[tk]:null;
+  const ms=tm!==null?Math.ceil(tm-tot):null,met=ms!==null&&ms<=0;
+  const R=54,C=2*Math.PI*R,off=C*(1-Math.min(pct,1));
+  const papers=getPapers();
+  const thresh=getThresh();
+  const yrs=Object.keys(thresh).map(Number).sort((a,b)=>a-b);
+  const ly=yrs[yrs.length-1];
+  const cols=st.lvl==='alevel'?['As','A','B','C','D','E']:['A','B','C','D','E'];
+  const isDark=window.matchMedia('(prefers-color-scheme:dark)').matches;
+
+  const bk=papers.map(p=>{
+    const v=st.sc[p.id]||0;
+    return`<div class="bk-item">
+      <span class="bk-name"><span>${p.lbl}</span>${p.dsc}</span>
+      <div class="bk-bar"><div class="bk-fill" id="bkf-${p.id}" style="width:${(v/p.max*100).toFixed(1)}%;background:${s.color}"></div></div>
+      <span class="bk-score" id="bks-${p.id}">${v}<span style="color:var(--text3);font-weight:400">/${p.max}</span></span>
+    </div>`;}).join('');
+
+  const trows=yrs.map(yr=>{
+    const t=thresh[yr],il=yr===ly;
+    const cells=cols.map(g=>{
+      const v=t[g];if(v==null)return'<td>—</td>';
+      return`<td>${v}<span style="display:block;font-size:9px;color:var(--text3)">${(v/max*100).toFixed(0)}%</span></td>`;
+    }).join('');
+    return`<tr class="${il?'yl':''}"><td>${yr}${il?' ✦':''}</td>${cells}</tr>`;
+  }).join('');
+
+  const yourCells=cols.map(g=>{
+    const v=lt?lt[g]:null,met2=v!=null&&tot>=v;
+    return`<td class="${met2?'g'+g.toLowerCase():''}">${v!=null?(met2?'✓':'–'):'—'}</td>`;
+  }).join('');
+
+  const tstat=ms===null?'—':met?'Target met':ms<=5?`${ms} mark${ms===1?'':'s'} short`:`${ms} marks short`;
+  const tcls=met?'tm':ms!==null&&ms<=5?'tc':'tf';
+
+  const html=`
+  <div class="r-card">
+    <div class="r-top">
+      <div class="r-grade-lbl">Grade (${ly||'—'} boundary)</div>
+      <div class="r-grade" id="rg" style="color:${ec}">${GL[eg]}</div>
+      <div class="ring-wrap">
+        <svg width="136" height="136" viewBox="0 0 136 136" style="transform:rotate(-90deg)" role="img" aria-label="Score progress ring">
+          <circle class="ring-bg" cx="68" cy="68" r="${R}"/>
+          <circle class="ring-fg" id="ring" cx="68" cy="68" r="${R}"
+            stroke="${ec}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>
+        </svg>
+      </div>
+      <div class="r-score-row">
+        <div class="r-score-num" id="rsn" style="color:${ec}">${Math.round(tot*10)/10}</div>
+        <div class="r-score-sep">/</div>
+        <div class="r-score-max">${max}</div>
+      </div>
+      <div class="r-pct" id="rpct">${(pct*100).toFixed(1)}%</div>
+    </div>
+    <div class="t-row">
+      <span class="t-lbl">Grade ${GL[tk]||tk} target (${ly||'—'})</span>
+      <span class="t-badge ${tcls}" id="tbadge">${tm!=null?`≥${tm} · `:''}${tstat}</span>
+    </div>
+    <div class="bk-list">${bk}</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div>
+      <div class="card-title">Historical boundaries</div>
+      <div class="card-sub">Option ${st.lvl==='as'?s.aso:(st.sub==='9709'&&st.mv==='S6'&&st.a2mv==='S2'?'CY':s.alo)} · Max ${max} · ✦ most recent year</div>
+    </div></div>
+    <div class="tbl-wrap">
+      <table class="tt">
+        <thead><tr><th>Year</th>${cols.map(g=>`<th>${GL[g]}</th>`).join('')}</tr></thead>
+        <tbody id="t-body">${trows}<tr class="yr"><td style="color:var(--text2);font-weight:600">You</td>${yourCells}</tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div>
+      <div class="card-title">Grade A trend</div>
+      <div class="card-sub">Your score vs Grade A & B over time</div>
+    </div></div>
+    <div class="card-body"><div class="chart-wrap">
+      <canvas id="ch" role="img" aria-label="Grade A trend chart"></canvas>
+    </div></div>
+  </div>`;
+
+  document.getElementById('result-col').innerHTML=html;
+
+  if(chartInst){chartInst.destroy();chartInst=null}
+  const ctx=document.getElementById('ch');
+  if(ctx&&yrs.length){
+    const aD=yrs.map(yr=>thresh[yr].A);
+    const bD=yrs.map(yr=>thresh[yr].B);
+    const yD=yrs.map(()=>Math.round(tot*10)/10);
+    const gc=isDark?'rgba(255,255,255,.06)':'rgba(0,0,0,.06)';
+    const tc=isDark?'#636366':'#aeaeb2';
+    chartInst=new Chart(ctx,{type:'line',
+      data:{labels:yrs.map(String),datasets:[
+        {label:'Grade A',data:aD,borderColor:s.color,backgroundColor:s.bg,fill:false,tension:.38,borderWidth:2.5,pointRadius:5,pointBackgroundColor:s.color,spanGaps:true},
+        {label:'Grade B',data:bD,borderColor:isDark?'#3a3a3c':'#c7c7cc',fill:false,tension:.38,borderWidth:2,pointRadius:4,borderDash:[5,3],spanGaps:true},
+        {label:'Your score',data:yD,borderColor:'#ff9f0a',fill:false,tension:0,borderWidth:2.5,pointRadius:0,borderDash:[7,5]}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{
+          legend:{display:true,position:'top',labels:{color:tc,font:{size:11,family:'inherit'},boxWidth:9,boxHeight:9,borderRadius:2,padding:14}},
+          tooltip:{backgroundColor:isDark?'rgba(28,28,30,.96)':'rgba(255,255,255,.96)',
+            titleColor:isDark?'#f5f5f7':'#1d1d1f',bodyColor:isDark?'#98989d':'#6e6e73',
+            borderColor:isDark?'rgba(255,255,255,.12)':'rgba(0,0,0,.08)',borderWidth:1,cornerRadius:10,padding:10,
+            callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y}/${max} (${(c.parsed.y/max*100).toFixed(0)}%)`}}},
+        scales:{
+          y:{min:Math.max(0,Math.min(...[...aD,...bD,tot].filter(Boolean))-10),max:max,
+            grid:{color:gc},ticks:{color:tc,font:{size:10},padding:6}},
+          x:{grid:{display:false},ticks:{color:tc,font:{size:10}}}
+        }}});
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FAST SLIDER UPDATE
+// ═══════════════════════════════════════════════════════════════
+function onSlide(id,val){
+  st.sc[id]=val;
+  const p=getPapers().find(x=>x.id===id);if(!p)return;
+  const pct=(val/p.max)*100;
+  const s=S();
+  const tf=document.getElementById('tf-'+id);
+  if(tf)tf.style.width=pct+'%';
+  let pg='U';for(const g of['A','B','C','D','E']){if(val>=p.t[g]){pg=g;break}}
+  const sc=GC[pg];
+  const sn=document.getElementById('sn-'+id);
+  if(sn){sn.textContent=val;sn.style.color=sc;sn.classList.remove('pop');void sn.offsetWidth;sn.classList.add('pop')}
+  if(p.sc){const sw=document.getElementById('sw-'+id);if(sw){const wv=val*p.w;sw.textContent=(wv===Math.round(wv)?wv:wv.toFixed(2))+' weighted'}}
+  ['A','B','C','D','E'].forEach(g=>{
+    const tk=document.getElementById(`tk-${id}-${g}`);if(!tk)return;
+    const hit=g===pg;tk.className='tick'+(hit?' hit':'');tk.style.color=hit?s.color:'var(--text3)';
+  });
+  liveResult();
+}
+
+function liveResult(){
+  const s=S(),max=getMax(),tot=calcTotal(),pct=tot/max;
+  const eg=getGrade(tot),ec=GC[eg];
+  const R=54,C=2*Math.PI*R,off=C*(1-Math.min(pct,1));
+  const rg=document.getElementById('rg');if(rg){rg.textContent=GL[eg];rg.style.color=ec}
+  const ring=document.getElementById('ring');if(ring){ring.style.strokeDashoffset=off.toFixed(2);ring.style.stroke=ec}
+  const rsn=document.getElementById('rsn');if(rsn){rsn.textContent=Math.round(tot*10)/10;rsn.style.color=ec}
+  const rpct=document.getElementById('rpct');if(rpct)rpct.textContent=(pct*100).toFixed(1)+'%';
+  const lt=latestT(),tk=st.grade,tm=lt?lt[tk]:null;
+  const ms=tm!==null?Math.ceil(tm-tot):null,met=ms!==null&&ms<=0;
+  const tstat=ms===null?'—':met?'Target met':ms<=5?`${ms} mark${ms===1?'':'s'} short`:`${ms} marks short`;
+  const tcls=met?'tm':ms!==null&&ms<=5?'tc':'tf';
+  const tb=document.getElementById('tbadge');
+  if(tb){tb.className='t-badge '+tcls;tb.textContent=(tm!=null?`≥${tm} · `:'')+tstat}
+  getPapers().forEach(p=>{
+    const v=st.sc[p.id]||0;
+    const bf=document.getElementById('bkf-'+p.id);if(bf)bf.style.width=(v/p.max*100).toFixed(1)+'%';
+    const bs=document.getElementById('bks-'+p.id);if(bs)bs.innerHTML=`${v}<span style="color:var(--text3);font-weight:400">/${p.max}</span>`;
+  });
+  const lt2=latestT();
+  const cols=st.lvl==='alevel'?['As','A','B','C','D','E']:['A','B','C','D','E'];
+  const yr=document.querySelector('.yr');
+  if(yr&&lt2){
+    const tds=yr.querySelectorAll('td');
+    cols.forEach((g,i)=>{
+      const v=lt2[g],met2=v!=null&&tot>=v,td=tds[i+1];if(!td)return;
+      td.className=met2?'g'+g.toLowerCase():'';
+      td.textContent=v!=null?(met2?'✓':'–'):'—';
+    });
+  }
+  if(chartInst){chartInst.data.datasets[2].data=chartInst.data.labels.map(()=>Math.round(tot*10)/10);chartInst.update('none')}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GRADE PILLS
+// ═══════════════════════════════════════════════════════════════
+function renderGradePills(){
+  const gs=st.lvl==='alevel'?['As','A','B','C','D','E']:['A','B','C','D','E'];
+  document.getElementById('grade-pills').innerHTML=gs.map(g=>`
+    <button class="g-pill${st.grade===g?' active':''}"
+      style="${st.grade===g?`background:${GC[g]};box-shadow:0 4px 18px ${GC[g]}55;`:'color:var(--text2)'}"
+      onclick="setGrade('${g}')">${GL[g]}</button>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════════════════════════════
+function setSubject(code){
+  st.sub=code;st.lvl='as';st.grade='A';st.mv='S6';st.a2mv='M1';st.sc={};
+  document.querySelectorAll('.subj-pill').forEach(b=>{
+    const active=b.dataset.code===code;
+    b.classList.toggle('active',active);
+    b.style.background=active?D[code].color:'';
+  });
+  document.querySelectorAll('.seg-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderGradePills();renderPapers();renderResult();
+}
+function setLevel(lvl){
+  st.lvl=lvl;st.sc={};
+  if(lvl==='as'&&st.grade==='As')st.grade='A';
+  document.querySelectorAll('.seg-btn').forEach((b,i)=>b.classList.toggle('active',(i===0&&lvl==='as')||(i===1&&lvl==='alevel')));
+  renderGradePills();renderPapers();renderResult();
+}
+function setGrade(g){st.grade=g;renderGradePills();renderResult();}
+function setMV(v){st.mv=v;st.sc={};st.a2mv='M1';renderPapers();renderResult();}
+function setA2MV(v){st.a2mv=v;st.sc={};renderPapers();renderResult();}
+
+// INIT
+document.querySelector('.subj-pill.active').style.background=D[st.sub].color;
+renderGradePills();renderPapers();renderResult();
+</script>
+</body>
+</html>
